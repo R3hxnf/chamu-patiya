@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Chamu patiya 💗</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  overflow:hidden;
+  background:linear-gradient(135deg,#050505,#180018,#2d0033);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:100vh;
+}
+
+.glow{
+  position:fixed;
+  width:260px;
+  height:260px;
+  border-radius:50%;
+  filter:blur(60px);
+  opacity:.35;
+  animation:pulse 3s infinite alternate;
+}
+.g1{background:#ff2da6; left:5%; top:15%;}
+.g2{background:#ff66cc; right:5%; bottom:10%; animation-delay:1s;}
+@keyframes pulse{from{transform:scale(.8)} to{transform:scale(1.2)}}
+
+.container{
+  width:95%;
+  max-width:560px;
+  background:rgba(0,0,0,.6);
+  border-radius:26px;
+  padding:22px;
+  text-align:center;
+  backdrop-filter:blur(12px);
+  box-shadow:0 0 35px rgba(255,0,150,.4);
+  position:relative;
+}
+
+.photoRow{
+  display:flex;
+  gap:10px;
+  margin-bottom:10px;
+}
+.photoRow img{
+  width:33.33%;
+  height:90px;
+  object-fit:cover;
+  border-radius:14px;
+  border:2px solid #ff4da6;
+  box-shadow:0 0 14px rgba(255,0,150,.5);
+}
+
+h1{
+  font-size:26px;
+  margin:4px 0 10px;
+  background:linear-gradient(90deg,#ff4da6,#ff99cc,#ffd6f0);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.question{
+  font-size:20px;
+  margin:16px 0;
+  min-height:60px;
+}
+
+.buttons{
+  display:flex;
+  gap:12px;
+  justify-content:center;
+}
+
+.btn{
+  padding:12px 22px;
+  border:none;
+  border-radius:999px;
+  font-size:15px;
+  cursor:pointer;
+  transition:.25s;
+}
+
+.correct{
+  background:linear-gradient(90deg,#ff2d96,#ff1a75);
+  color:white;
+  box-shadow:0 0 18px rgba(255,0,150,.7);
+}
+
+.wrong{
+  background:#1a1a1a;
+  color:#ffb3d9;
+  border:1px solid #ff66b3;
+}
+
+.smallMsg{
+  font-size:13px;
+  color:#ffcce6;
+  min-height:22px;
+  margin-top:8px;
+}
+
+/* floating hearts */
+.heart{
+  position:fixed;
+  top:100%;
+  font-size:18px;
+  animation:floatUp linear forwards;
+}
+@keyframes floatUp{
+  to{transform:translateY(-120vh); opacity:0;}
+}
+
+/* big love animation */
+.bigLove{
+  font-size:44px;
+  font-weight:700;
+  margin-top:18px;
+  animation:lovePulse 1.2s infinite alternate;
+  text-shadow:0 0 25px #ff2da6;
+}
+@keyframes lovePulse{
+  from{transform:scale(.9)}
+  to{transform:scale(1.15)}
+}
+</style>
+</head>
+
+<body>
+
+<div class="glow g1"></div>
+<div class="glow g2"></div>
+
+<div class="container">
+  <div class="photoRow">
+    <img src="1.jpeg">
+    <img src="2.jpeg">
+    <img src="3.jpeg">
+  </div>
+
+  <h1>Chamu patiya 💗</h1>
+  <div id="typed"></div>
+
+  <div class="question" id="question"></div>
+  <div class="buttons" id="buttons"></div>
+  <div class="smallMsg" id="smallMsg"></div>
+</div>
+
+<audio id="music" loop autoplay muted>
+  <source src="4.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* autoplay attempt + mobile unlock */
+const music=document.getElementById("music");
+function startMusic(){
+  music.muted=false;
+  music.play().catch(()=>{});
+}
+window.addEventListener("load", startMusic);
+document.addEventListener("click", startMusic, {once:true});
+document.addEventListener("touchstart", startMusic, {once:true});
+
+/* intro typing */
+const intro="I’m sorry for everything I missed, for the time I should have been there, and especially for not being with you yesterday & today. You deserve my time, my effort, and my heart. I’m grateful you are in my life every single day.";
+let ti=0;
+function type(){
+  if(ti<intro.length){
+    typed.innerHTML+=intro[ti++];
+    setTimeout(type,30);
+  } else showQ();
+}
+type();
+
+/* random wrong-answer messages */
+const wrongMsgs=[
+"That option is under maintenance 😄",
+"Please retry — heart not found 💗",
+"Hehe NOT today 💞"
+];
+
+function randomWrong(){
+  smallMsg.innerText = wrongMsgs[Math.floor(Math.random()*wrongMsgs.length)];
+}
+
+/* questions */
+const qs=[
+"Are you still mad at me? 🥺",
+"Can I say sorry properly? 🤍",
+"Can I make new memories with you? 💫",
+"Can I make it up to you? 🌸",
+"Will you stay my Valentine forever? 🌹"
+];
+
+let qi=0;
+
+function showQ(){
+  if(qi>=qs.length) return final();
+  question.innerText=qs[qi];
+  buttons.innerHTML="";
+  smallMsg.innerText="";
+
+  const correctAnswer = (qi===0) ? "NO" : "YES";
+
+  const yes=document.createElement("button");
+  const no=document.createElement("button");
+  yes.innerText="YES";
+  no.innerText="NO";
+
+  if(correctAnswer==="YES"){
+    yes.className="btn correct";
+    no.className="btn wrong";
+    yes.onclick=next;
+    no.onmouseover=wrongAction;
+    no.onclick=wrongAction;
+  } else {
+    no.className="btn correct";
+    yes.className="btn wrong";
+    no.onclick=next;
+    yes.onmouseover=wrongAction;
+    yes.onclick=wrongAction;
+  }
+
+  buttons.appendChild(yes);
+  buttons.appendChild(no);
+}
+
+function next(){
+  qi++;
+  showQ();
+}
+
+function wrongAction(e){
+  randomWrong();
+  const b=e.target;
+  b.style.position="relative";
+  b.style.left=(Math.random()*140-70)+"px";
+  b.style.top=(Math.random()*60-30)+"px";
+}
+
+/* final */
+function final(){
+  question.innerHTML=`
+  Thank you for forgiving me ❤️<br>
+  I will show up better for you — always
+  <div class="bigLove">I LOVE YOU CHAMU PATIYA</div>
+  `;
+  buttons.innerHTML="";
+}
+
+/* floating hearts */
+function heart(){
+  const h=document.createElement("div");
+  h.className="heart";
+  h.innerText=["💖","💗","✨"][Math.floor(Math.random()*3)];
+  h.style.left=Math.random()*100+"vw";
+  h.style.animationDuration=(4+Math.random()*3)+"s";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),7000);
+}
+setInterval(heart,500);
+</script>
+
+</body>
+</html>
